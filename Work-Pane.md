@@ -14,6 +14,8 @@ The pane runs in a session opened in a person's `simpleapps-work` project and us
 
 It replaces the project's own `work` mod, which MUST be turned off when this plugin is installed: both register `/work` and a pane named `work`. The connector is reached as `plugin:simpleapps-work:SimpleApps Basecamp` (`$.mcp.connect`, then `$.mcp.call` with the name it returns). A mod's own connector calls ask no permission. The pane reports what the machine lacks: `node` on the PATH (`$.session.machine()`), a signed-in `gh` (`gh auth status`), the connector.
 
+A project server on the connector's URL (`https://basecamp.augur-mcp.com`, such as a `basecamp2` entry in the project's `.mcp.json`) MUST be removed: Claude Code drops a plugin's server when a configured one has the same URL, so the connector never loads (GH #19). When the connector is not connected, the pane reads `<project>/.mcp.json` and names each such server on a `needs:` line (`remove "basecamp2" from .mcp.json: it has SimpleApps Basecamp's URL, ...`), beside the machine's gaps; which URL counts is the proved `isBasecampUrl`. The check does not retry it, since it never clears on its own. The pane never connects to or calls a server it did not ship (owner decision, 2026-11-22). A server with that URL in the user's own config (`~/.claude.json`) is not read, so it shows only the plain "connect SimpleApps Basecamp" message.
+
 ## work/
 
 | Path | What it is |
