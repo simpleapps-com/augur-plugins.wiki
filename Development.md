@@ -9,16 +9,23 @@ How the repo is laid out, how to set up a clone, how the banned-strings check ke
 | `.claude-plugin/marketplace.json` | The marketplace file; see [[Plugin-Format#marketplace-file]] |
 | `plugins/<name>/` | One folder per plugin, with `.claude-plugin/plugin.json`, `skills/`, and a README |
 | `scripts/check-banned-strings.sh` | The banned-strings check; holds no strings |
-| `.githooks/` | `pre-commit` and `pre-push`, which run the check |
-| `.github/workflows/validate.yml` | CI: `claude plugin validate .` on every push and PR |
+| `scripts/validate.ts` (+ `.test.ts`) | Our own validator for the rules `claude plugin validate` misses; see [[Development#quality]] |
+| `scripts/rules.ts` (+ `.dfy`, `.dfy.gen`), `models/`, `lemmascript.json`, `LemmaScript-files.txt` | The proved rules, the Dafny model, the links, and LemmaScript's config; see [[Proofs]] |
+| `package.json`, `lefthook.yml`, `eslint.config.mjs`, `prettier.config.mjs`, `tsconfig.json`, `types/` | The quality toolchain and git hooks, the same setup as augur-skills |
+| `.github/workflows/validate.yml` | CI: `pnpm quality` and `claude plugin validate . --strict` on every push and PR |
 | `.claude/` | Claude Code setup for people working on this repo (rules, CLAUDE.md). Public, so it MUST hold nothing private |
 | `README.md`, `LICENSE` | The user guide and the MIT license. Both count for every plugin in Anthropic's [[directory checks|Plugin-Format#plugin-directory]] |
 
 ## Setup
 
-1. Clone the repo and its wiki.
-2. Turn on the hooks, once per clone: `git config core.hooksPath .githooks`.
+1. Clone the repo and its wiki. Install Node 24 and pnpm.
+2. Run `pnpm install` in the repo, once per clone. It installs the tools and the lefthook git hooks (`lefthook.yml`).
 3. Create the banned-strings list (see below). Until it exists, every commit is blocked.
+
+| Hook | Runs |
+|------|------|
+| `pre-commit` | The banned-strings check on staged files |
+| `pre-push` | The banned-strings check on every commit being pushed, then `pnpm quality` |
 
 ## Banned-strings check
 
@@ -33,16 +40,33 @@ The repo and wiki are public. Client names, site ids, project ids, credentials, 
 - `BANNED_STRINGS_FILE` points the script at a different list.
 
 **Limits, by design:**
-- The check is local only. CI stays minimal and does not run it, so a clone without the hooks, or a commit made with `--no-verify`, is not caught. `--no-verify` MUST NOT be used here.
+- The check is local only: CI cannot run it, because the list is never committed. A clone without the hooks, or a commit made with `--no-verify`, is not caught. `--no-verify` MUST NOT be used here.
 - Each committer MUST have their own copy of the list before their first commit.
 - **The wiki is not checked.** The hooks live in the code repo, and wiki pushes go straight to GitHub. Wiki pages MUST be written with the same care.
 - Once a string is pushed it is public, and removing it means rewriting history. The check exists to stop the first push.
 
+## Quality
+
+`pnpm quality` runs, in order, stopping at the first failure: Prettier (`format:check`), ESLint (`lint`, with `@simpleapps-com/augur-config`), `tsc` (`typecheck`), Knip (`knip`, unused files and dependencies), the script tests at 100% line, branch, and function coverage (`test`), and `scripts/validate.ts` (`validate`). The pre-push hook and CI both run it. Markdown is not formatted: it is hand-written.
+
+`scripts/validate.ts` checks what `claude plugin validate` does not:
+
+- `marketplace.json` sets no `version`; every entry's `source` is an existing `./plugins/<name>`; every plugin folder is listed
+- `plugin.json`: `name` matches the folder, `version` is CalVer, no `privacyPolicyUrl`; no top-level `bin/`
+- `SKILL.md`: only the six keys claude.ai accepts, name rules, description at most 1,024 characters, the 5K-token budget ([[Skill-Authoring]])
+- `.mcp.json`: `http` on `augur-mcp.com`, keyed by its `title`, with a `description`, no `headers`, `headersHelper`, or `oauth` ([[Plugin-Format#connectors]])
+- `hooks/hooks.json` and `.claude/CLAUDE.md` (under 200 lines)
+
+A new rule in the wiki SHOULD get a check here, with a test.
+
+**`@simpleapps-com/augur-*` packages MUST be on their latest release** (CalVer, `pnpm add -D @simpleapps-com/augur-config@latest`), never pinned to match another repo. `pnpm exec augur-doctor .` checks it under Package Versions; most of its other checks are for Next.js sites and do not apply here.
+
+Mods have their own tests and type check, run by hand ([[Mods#develop-and-test]]).
+
 ## Validation
 
-Run `claude plugin validate .` from the repo root. CI runs the same command on every push and PR.
+CI also runs `claude plugin validate . --strict`, so any warning fails the build. Run the same locally before pushing.
 
-- CI runs `claude plugin validate . --strict`, so any warning fails the build. Run the same locally before pushing.
 - `claude plugin validate plugins/<name>` validates one plugin and prints [[Anthropic's directory checks|Plugin-Format#plugin-directory]]. Add `--profile directory` to make those fail.
 - Unknown fields warn and are ignored at load, so a warning about a field is a real mistake, not noise.
 
@@ -55,4 +79,4 @@ Run `claude plugin validate .` from the repo root. CI runs the same command on e
 5. Add a square PNG icon at `.claude-plugin/icon.png` when a 512 px source exists (only a directory listing reads it).
 6. Add an entry to `marketplace.json` with `name`, `source: ./plugins/<name>`, and `category`. No `version`.
 7. Add the plugin to the README's Plugins table and to [[Home#plugins]].
-8. Run `claude plugin validate .` and `claude plugin validate plugins/<name>`, then walk the [[plugin checklist|Testing#each-plugin]].
+8. Run `pnpm quality`, `claude plugin validate . --strict`, and `claude plugin validate plugins/<name>`, then walk the [[plugin checklist|Testing#each-plugin]].

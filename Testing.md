@@ -6,9 +6,11 @@ The checks that prove the marketplace and its plugins work for real users. There
 
 | Check | How | Pass |
 |-------|-----|------|
+| Quality suite | `pnpm quality` (pre-push and CI) | Every step passes, tests at 100% coverage ([[Development#quality]]) |
 | Marketplace and plugin manifests | `claude plugin validate . --strict` (local and CI) | "Validation passed" with no warnings ([[Development#validation]]) |
+| Each mod | `claude plugin test plugins/<name>` | All tests pass ([[Mods#develop-and-test]]) |
 | Each plugin, directory profile | `claude plugin validate plugins/<name> --profile directory` | No refusals ([[README, license, icon|Plugin-Format#plugin-directory]]) |
-| Hooks are on | `git config --get core.hooksPath` | Prints `.githooks` |
+| Hooks are on | `pnpm exec lefthook run pre-commit` | Runs `banned-strings`; `git config --get core.hooksPath` prints nothing |
 | Banned strings | A commit adding a listed string | Blocked, with the matching line shown |
 
 ## Marketplace

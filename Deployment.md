@@ -8,8 +8,8 @@ Every git write below needs the user's approval; invoking `/submit` or `/publish
 
 Commit the work, open a pull request against `main`, and merge it once CI passes. Merging is part of Submit, so a submitted change is live.
 
-1. The hooks MUST be on (`git -C repo config --get core.hooksPath` prints `.githooks`) and the banned-strings list MUST exist; see [[Development#banned-strings-check]]. MUST NOT commit with `--no-verify`.
-2. Run `claude plugin validate repo`. Any failure: stop.
+1. The lefthook hooks MUST be installed (`pnpm --dir repo install`; `git -C repo config --get core.hooksPath` prints nothing) and the banned-strings list MUST exist; see [[Development#setup]]. MUST NOT commit with `--no-verify`.
+2. Run `pnpm --dir repo quality`, `pnpm --dir repo proofs` ([[Proofs]]), and `claude plugin validate repo --strict`. Any failure: stop.
 3. Work on a branch `<type>/<N>-<slug>` from `main` (`feat`, `fix`, `chore`, `docs`).
 4. Commit with a Conventional Commits message that ends with `Closes #N`.
 5. Push the branch: `git -C repo push -u origin <branch>`. The pre-push hook scans every commit being pushed.
@@ -27,7 +27,7 @@ Release a plugin by bumping its version; there are no tags or GitHub releases. S
 
 Pre-flight, per plugin changed since its last release:
 - Current version: the `version` in `plugins/<name>/.claude-plugin/plugin.json` on `main`
-- New version: `YYYY.MM.N` for the current year and month; `N` is 1 for the plugin's first release that month, otherwise one more than the last ([[Plugin-Format#versioning]])
+- New version: `YYYY.M.seq` for the current year and month (no leading zero on the month); `seq` is 1 for the plugin's first release that month, otherwise one more than the last ([[Plugin-Format#versioning]])
 - Changes: `git -C repo log --oneline <last version-bump commit>..origin/main -- plugins/<name>`. None: skip the plugin
 - CI: the latest Validate run on `main` is green. Otherwise: stop
 

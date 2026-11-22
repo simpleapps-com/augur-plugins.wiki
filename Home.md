@@ -12,15 +12,19 @@ This wiki is the source of truth for how the marketplace works. The repo [README
 | `augur-api` | Site admins reading and managing their site's Augur services data | `api.augur-mcp.com` | [#3](https://github.com/simpleapps-com/augur-plugins/issues/3) |
 | `simpleapps-work` | SimpleApps staff, working from any device, with Basecamp 2 | `basecamp.augur-mcp.com` | [#4](https://github.com/simpleapps-com/augur-plugins/issues/4) |
 | `augur-build` | Developers, including third parties, building on Augur | none | [#5](https://github.com/simpleapps-com/augur-plugins/issues/5) |
+| `simpleapps-statusline` | SimpleApps developers: status lines in Claude Code ([[a mod|Mods]], Claude Code only) | none | ported from augur-skills |
+
+**Naming.** `augur-*` plugins are for clients and third parties. `simpleapps-*` plugins are for SimpleApps staff and developers.
 
 `augur-build` replaces the Claude Code-only `simpleapps` plugin in [augur-skills](https://github.com/simpleapps-com/augur-skills), which is archived once the migration finishes.
 
 ## Principles
 
-- **Every surface.** Plugins MUST work in claude.ai chat, Desktop, Cowork, and Claude Code. That rules out components chat ignores or refuses; see [[what each surface loads|Platform-Support#what-each-surface-loads]].
+- **Every surface.** Plugins MUST work in claude.ai chat, Desktop, Cowork, and Claude Code. That rules out components chat ignores or refuses; see [[what each surface loads|Platform-Support#what-each-surface-loads]]. The one exception is a [[mod|Mods]], which only exists in Claude Code: it ships as its own plugin and says "Claude Code only".
 - **Public by default.** The repo and wiki are public. Nothing private is committed, and a [[local banned-strings check|Development#banned-strings-check]] blocks commits and pushes that would publish client names, ids, or internal hostnames.
 - **Plain language.** Plugin text says "ERP" and names Prophet 21 only minimally. No internal table or field names.
 - **Fresh history.** Content is written fresh or copied in. History is never imported from other repos.
+- **Proved, not only tested.** Every decision in the code is a function proved against a Dafny model, as in atlas; see [[Proofs]].
 - **One version per plugin.** Each plugin has its own CalVer, set only in its `plugin.json`; see [[the versioning rule|Plugin-Format#versioning]].
 
 ## Pages
@@ -28,6 +32,7 @@ This wiki is the source of truth for how the marketplace works. The repo [README
 - [[Plugin-Format]]: which fields go in `marketplace.json` and which in `plugin.json`, versioning, and Anthropic's plugin directory requirements
 - [[Skill-Authoring]]: how to write a skill with progressive disclosure, and the rules every augur skill follows, with links to Anthropic's docs
 - [[Mods]]: Claude Code-only plugins that run code (status lines, panes, commands): where they run, security, layout, API, and testing
+- [[Proofs]]: how code is proved with LemmaScript and Dafny against a model, and how to run the proofs
 - [[Platform-Support]]: what works on each surface, how users add the marketplace, connectors, plans, and updates
 - [[Development]]: repo layout, setup, the banned-strings check, validation, and adding a plugin
 - [[Testing]]: the manual checklist for the marketplace and each plugin

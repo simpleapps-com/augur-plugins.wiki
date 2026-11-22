@@ -8,7 +8,7 @@ Sources (read 2026-11-22; re-read before relying on a version or an API name):
 - [Create](https://code.claude.com/docs/en/plugins/mods/create.md): layout, loader rules, dev loop
 - [API](https://code.claude.com/docs/en/plugins/mods/api.md), [Events](https://code.claude.com/docs/en/plugins/mods/events.md), [Interface](https://code.claude.com/docs/en/plugins/mods/interface.md), [Reference](https://code.claude.com/docs/en/plugins/mods/reference.md): the `$` API, events, drawing, limits
 - [Test](https://code.claude.com/docs/en/plugins/mods/test.md), [Troubleshoot](https://code.claude.com/docs/en/plugins/mods/troubleshoot.md), [Admin](https://code.claude.com/docs/en/plugins/mods/admin.md)
-- Working example: the `simpleapps-statusline` mod in augur-skills (`clones/augur-skills/plugins/simpleapps-statusline/`)
+- Working example: [`plugins/simpleapps-statusline/`](https://github.com/simpleapps-com/augur-plugins/tree/main/plugins/simpleapps-statusline), ported from augur-skills
 
 ## Where mods run
 
@@ -80,7 +80,7 @@ These fail validation or the load if broken ([Create], [Events], [Troubleshoot])
 | Type check | `tsc -p plugins/<name>` after `--plugin-dir` has generated the types |
 | Debug log | `claude --debug-file <path>` |
 
-All four MUST pass before a push. Our CI runs only `claude plugin validate . --strict` ([[Development#validation]]), so the tests and type check are local, like the banned-strings check. Generated types are not committed.
+All four MUST pass before a push. CI and `pnpm quality` lint and format a mod and run `claude plugin validate . --strict` ([[Development#quality]]), but not its tests or type check: those need the types only `--plugin-dir` generates, so they run by hand. Generated types are not committed (`.gitignore`).
 
 ## Releasing
 

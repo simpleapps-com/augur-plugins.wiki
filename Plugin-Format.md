@@ -99,7 +99,7 @@ Skills live in `plugins/<name>/skills/<skill-name>/SKILL.md`. How to write them,
 
 ## Versioning
 
-Each plugin has its own version, set only in its `plugin.json`. The format is CalVer `YYYY.MM.N`: year, month, and a release counter (for example `2026.11.1`). Claude Code does not check the format; it treats any change to the string as an update.
+Each plugin has its own version, set only in its `plugin.json`. The format is CalVer `YYYY.M.seq`, the platform's rule (atlas): a four-digit year, the month 1 to 12, and a release counter from 1, none with a leading zero (`2026.11.1`, and `2026.1.1` in January, never `2026.01.1`). Claude Code does not check the format; it treats any change to the string as an update. `scripts/validate.ts` does, with a [[proved|Proofs]] `isCalVer`.
 
 - A plugin's version MUST change on every release. A plugin whose version is pinned gets no new commits to users until the string changes.
 - A plugin without a `version` falls back to the commit SHA of its directory, so every commit becomes an update. Plugins here MUST set one.
