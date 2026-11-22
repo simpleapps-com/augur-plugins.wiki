@@ -84,3 +84,7 @@ These come from where our plugins run ([[Platform-Support#what-each-surface-load
 4. Watch how Claude navigates: files it skips, reads twice, or reads in an odd order point to a structure problem.
 
 There is no built-in eval runner on claude.ai; test by hand there. Claude Code's `skill-creator` skill can help draft and measure a skill.
+
+[BP]: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+[OV]: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
+[CC]: https://code.claude.com/docs/en/skills.md

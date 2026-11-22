@@ -27,6 +27,7 @@ This wiki is the source of truth for how the marketplace works. The repo [README
 
 - [[Plugin-Format]]: which fields go in `marketplace.json` and which in `plugin.json`, versioning, and Anthropic's plugin directory requirements
 - [[Skill-Authoring]]: how to write a skill with progressive disclosure, and the rules every augur skill follows, with links to Anthropic's docs
+- [[Mods]]: Claude Code-only plugins that run code (status lines, panes, commands): where they run, security, layout, API, and testing
 - [[Platform-Support]]: what works on each surface, how users add the marketplace, connectors, plans, and updates
 - [[Development]]: repo layout, setup, the banned-strings check, validation, and adding a plugin
 - [[Testing]]: the manual checklist for the marketplace and each plugin
