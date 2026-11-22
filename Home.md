@@ -1,1 +1,32 @@
-Welcome to the augur-plugins wiki!
+# augur-plugins
+
+The `augur` Claude plugin marketplace from SimpleApps. One public repo, `simpleapps-com/augur-plugins`, that users add themselves in claude.ai (chat, Desktop, Cowork) and in Claude Code. Each plugin serves one audience and lands in its own issue.
+
+This wiki is the source of truth for how the marketplace works. The repo [README](https://github.com/simpleapps-com/augur-plugins#readme) is the short user guide; this wiki is for the people and agents building it. The wiki is public, like the repo, so it MUST NOT hold anything private.
+
+## Plugins
+
+| Plugin | For | Connector | Issue |
+|--------|-----|-----------|-------|
+| `augur-intelligence` | Business users asking ERP questions in plain language, read-only | `intelligence.augur-mcp.com` | [#2](https://github.com/simpleapps-com/augur-plugins/issues/2) |
+| `augur-api` | Site admins reading and managing their site's Augur services data | `api.augur-mcp.com` | [#3](https://github.com/simpleapps-com/augur-plugins/issues/3) |
+| `simpleapps-work` | SimpleApps staff, working from any device, with Basecamp 2 | `basecamp.augur-mcp.com` | [#4](https://github.com/simpleapps-com/augur-plugins/issues/4) |
+| `augur-build` | Developers, including third parties, building on Augur | none | [#5](https://github.com/simpleapps-com/augur-plugins/issues/5) |
+
+`augur-build` replaces the Claude Code-only `simpleapps` plugin in [augur-skills](https://github.com/simpleapps-com/augur-skills), which is archived once the migration finishes.
+
+## Principles
+
+- **Every surface.** Plugins MUST work in claude.ai chat, Desktop, Cowork, and Claude Code. That rules out components chat ignores or refuses; see [[what each surface loads|Platform-Support#what-each-surface-loads]].
+- **Public by default.** The repo and wiki are public. Nothing private is committed, and a [[local banned-strings check|Development#banned-strings-check]] blocks commits and pushes that would publish client names, ids, or internal hostnames.
+- **Plain language.** Plugin text says "ERP" and names Prophet 21 only minimally. No internal table or field names.
+- **Fresh history.** Content is written fresh or copied in. History is never imported from other repos.
+- **One version per plugin.** Each plugin has its own CalVer, set only in its `plugin.json`; see [[the versioning rule|Plugin-Format#versioning]].
+
+## Pages
+
+- [[Plugin-Format]]: which fields go in `marketplace.json` and which in `plugin.json`, versioning, and Anthropic's plugin directory requirements
+- [[Platform-Support]]: what works on each surface, how users add the marketplace, connectors, plans, and updates
+- [[Development]]: repo layout, setup, the banned-strings check, validation, and adding a plugin
+- [[Testing]]: the manual checklist for the marketplace and each plugin
+- [[Deployment]]: how changes ship and how a plugin is released
