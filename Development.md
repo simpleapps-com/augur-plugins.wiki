@@ -49,8 +49,8 @@ Run `claude plugin validate .` from the repo root. CI runs the same command on e
 ## Adding a plugin
 
 1. Create `plugins/<name>/.claude-plugin/plugin.json` with the fields in [[Plugin-Format#plugin-entry-vs-pluginjson]], including `version` (CalVer) and `author`.
-2. Add `skills/` if the plugin has any, following [[the skill rules|Plugin-Format#skills]]. Stay within [[what every surface loads|Platform-Support#what-each-surface-loads]]: no top-level `bin/`, no reliance on hooks or local MCP.
-3. If it has a connector, add `.mcp.json` per [[the connector rules|Plugin-Format#connectors]] and set `privacyPolicyUrl` in `plugin.json`.
+2. Add `skills/` if the plugin has any, following [[Skill-Authoring]]. Stay within [[what every surface loads|Platform-Support#what-each-surface-loads]]: no top-level `bin/`, no reliance on hooks or local MCP.
+3. If it has a connector, add `.mcp.json` per [[the connector rules|Plugin-Format#connectors]] and give the README a **Privacy** section with the policy link. MUST NOT set `privacyPolicyUrl`: claude.ai's sync rejects it.
 4. Write the plugin's README: what it does, who it is for, the one-step install line (`/plugin install <name> --marketplace simpleapps-com/augur-plugins`), how to sign in, and the connector URL for a Team or Enterprise Owner to add.
 5. Add a square PNG icon at `.claude-plugin/icon.png` when a 512 px source exists (only a directory listing reads it).
 6. Add an entry to `marketplace.json` with `name`, `source: ./plugins/<name>`, and `category`. No `version`.

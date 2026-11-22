@@ -37,9 +37,9 @@ Everything else about the plugin MUST live in `plugin.json`, so one file is the 
 | `license` | `MIT` (SPDX id) |
 | `keywords` | A few discovery terms |
 | `icon` | Path to the icon, see [[Plugin directory|Plugin-Format#plugin-directory]] |
-| `privacyPolicyUrl` | `https://www.simpleapps.com/privacy`. Required in practice for any plugin with a connector: the directory warns without it |
+| `privacyPolicyUrl` | **MUST NOT be set.** claude.ai's marketplace sync rejects it ("unrecognized key in plugin.json: 'privacyPolicyUrl' (stripped)", 2026-11-22), so every plugin shows a warning. Put a **Privacy** section with the link in the plugin README instead: the directory check reads it from there and only notes the field is missing |
 
-**Why plugin.json and not the entry.** For `displayName`, `description`, `author`, `homepage`, `repository`, `license`, and `keywords`, an entry value overrides `plugin.json` for display. A copy in both places means the entry silently wins when they drift. `version` is the exception: `plugin.json` always wins over the entry. `icon` and the other directory listing fields (`documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`) are valid only in `plugin.json`.
+**Why plugin.json and not the entry.** For `displayName`, `description`, `author`, `homepage`, `repository`, `license`, and `keywords`, an entry value overrides `plugin.json` for display. A copy in both places means the entry silently wins when they drift. `version` is the exception: `plugin.json` always wins over the entry. `icon` and the other directory listing fields (`documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`) are valid only in `plugin.json`. Claude Code's validator accepts them, but claude.ai's sync does not know `privacyPolicyUrl` (see above); check the sync warnings on claude.ai before adding any of the others.
 
 **Category.** Free text, but SHOULD come from the set Anthropic's own marketplace uses, so it groups sensibly. The common ones are `development`, `productivity`, `database`, `monitoring`, `security`, `deployment`, `design`, and `automation`.
 
@@ -54,18 +54,48 @@ Everything else about the plugin MUST live in `plugin.json`, so one file is the 
 A plugin's remote MCP connector MUST be declared in `.mcp.json` at the plugin root, keeping `plugin.json` to metadata. [`augur-intelligence`](https://github.com/simpleapps-com/augur-plugins/blob/main/plugins/augur-intelligence/.mcp.json) is the reference.
 
 - One server, `type: http`, a fixed `https://` URL. `sse` is deprecated; a `url` without `type` is a config error.
-- The server key SHOULD be short (`intelligence`, not `augur-intelligence`): tools appear in Claude Code as `mcp__plugin_<plugin>_<key>__<tool>`.
+- The URL MUST be on the `augur-mcp.com` domain (`<service>.augur-mcp.com/mcp`). SimpleApps is moving every hosted MCP server there; older hosts on other domains are retiring.
+- **Naming (house rule, follows Anthropic's own plugins).** The server key MUST be the service's display name, and the entry MUST carry a matching `title` and a one-sentence `description` of what the service does:
+
+  ```json
+  "Augur Intelligence": {
+    "type": "http",
+    "url": "https://intelligence.augur-mcp.com/mcp",
+    "title": "Augur Intelligence",
+    "description": "Ask plain-language questions about your company's ERP data."
+  }
+  ```
+
+  Use the same name everywhere a user or Claude meets the service: the key and `title`, the name the server reports for itself, and the name an Owner types when adding the connector by hand. One name lets a user say "use Augur Intelligence" and be understood on every surface. Current names: `Augur Intelligence`, `Augur API`, `SimpleApps Basecamp`.
+- In Claude Code the key shows as `plugin:<plugin>:<key>` and prefixes the tool names (`mcp__plugin_<plugin>_<key>__<tool>`), so renaming a key renames every tool. Skills MUST NOT hardcode those names.
 - MUST NOT carry credentials, `headers`, `oauth`, or `${user_config.*}`. The augur services sign users in with standard MCP OAuth and register Claude as a client themselves, so the URL is all a plugin declares. Chat ignores a connector whose URL uses `${user_config.*}`, and anything in the file ships to every installer.
-- The plugin MUST set `privacyPolicyUrl`, and its README MUST give the connector URL so a Team or Enterprise Owner can add it ([[Platform-Support#connectors]]).
+- The plugin README MUST have a **Privacy** section linking `https://www.simpleapps.com/privacy` (not `privacyPolicyUrl`, see the table above), and MUST give the connector URL so a Team or Enterprise Owner can add it ([[Platform-Support#connectors]]).
+
+### .mcp.json fields
+
+There is no published JSON schema. These are the fields the [MCP docs](https://code.claude.com/docs/en/mcp.md), [plugin components](https://code.claude.com/docs/en/plugins/components.md), and [manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md) document (read 2026-11-22). Re-read those pages before relying on a field; `claude plugin validate` does not check server fields, so a typo or an unknown field passes silently.
+
+The file is `{"mcpServers": {"<key>": {…}}}`; no other top-level key is documented.
+
+| Field | Server types | Meaning |
+|-------|--------------|---------|
+| `type` | all | `http` (alias `streamable-http`), `stdio`, `ws`, `sse` (deprecated). Omitted means stdio |
+| `url` | http, sse, ws | Server address. Required |
+| `headers` | http, sse, ws | Static request headers |
+| `headersHelper` | http, sse, ws | Shell command printing JSON headers, run per connection |
+| `oauth` | http, sse | `clientId`, `callbackPort`, `authServerMetadataUrl`, `scopes`, for servers without dynamic client registration |
+| `timeout` | all | Per-tool-call limit in ms (values under 1000 ignored) |
+| `alwaysLoad` | all | `true` loads the tools at startup instead of deferring them (Claude Code) |
+| `command`, `args`, `env` | stdio | Local process; does not run in chat or Cowork |
+| `title`, `description` | all | **Undocumented**, see below. Human name and one-line purpose |
+
+`${VAR}`, `${VAR:-default}`, `${CLAUDE_PLUGIN_ROOT}`, and `${user_config.KEY}` expand in most string fields. Augur connectors use none of them: only `type`, `url`, `title`, and `description`, since the servers handle sign-in.
+
+**Undocumented but used by Anthropic.** Anthropic's own [claude-for-legal](https://github.com/anthropics/claude-for-legal/blob/main/ip-legal/.mcp.json) plugins (2026-05) key each server by its display name (`"Google Drive"`, with a space) and add `title` and `description` per server, plus a top-level `recommendedCategories` array. [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins/blob/main/productivity/.mcp.json) also uses spaced keys (`"google calendar"`). No docs page says what reads `title` or `description`; the validator accepts them (and prints a spaced key in quotes). Which label the claude.ai Connectors tab shows is to be confirmed by the Desktop install test. We do not use `recommendedCategories`: its effect is unknown.
 
 ## Skills
 
-Skills MUST work in chat, which accepts only six SKILL.md frontmatter keys: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. Any other key (`when_to_use`, `disable-model-invocation`, `argument-hint`, `model`, `paths`, …) is a hard error on claude.ai. `claude plugin validate` does not flag them, so review MUST.
-
-- Skills MUST NOT hardcode a tool name prefix. The same connector's tools are `mcp__claude_ai_<Connector>__<tool>` on claude.ai and `mcp__plugin_<plugin>_<key>__<tool>` in Claude Code; name tools by what they do.
-- Skills SHOULD NOT repeat a connector's own instructions (query workflow, scoping rules). They drift when the server changes; add what a user needs around the connector instead.
-- Ship skills, not commands. Commands are the older format and load as skills in chat anyway.
-- `description` (with any `when_to_use`) is cut at 1,536 characters in listings. Keep SKILL.md under 500 lines; move detail to supporting files.
+Skills live in `plugins/<name>/skills/<skill-name>/SKILL.md`. How to write them, including the chat-safe frontmatter, progressive disclosure, and the rules every augur skill MUST follow, is on [[Skill-Authoring]].
 
 ## Versioning
 
