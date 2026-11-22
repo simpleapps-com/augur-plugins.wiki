@@ -6,7 +6,7 @@ The checks that prove the marketplace and its plugins work for real users. There
 
 | Check | How | Pass |
 |-------|-----|------|
-| Marketplace and plugin manifests | `claude plugin validate .` (local and CI) | "Validation passed" (warnings allowed until `--strict` is on; see [[Development#validation]]) |
+| Marketplace and plugin manifests | `claude plugin validate . --strict` (local and CI) | "Validation passed" with no warnings ([[Development#validation]]) |
 | Each plugin, directory profile | `claude plugin validate plugins/<name> --profile directory` | No refusals ([[README, license, icon|Plugin-Format#plugin-directory]]) |
 | Hooks are on | `git config --get core.hooksPath` | Prints `.githooks` |
 | Banned strings | A commit adding a listed string | Blocked, with the matching line shown |

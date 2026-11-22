@@ -42,17 +42,17 @@ The repo and wiki are public. Client names, site ids, project ids, credentials, 
 
 Run `claude plugin validate .` from the repo root. CI runs the same command on every push and PR.
 
-- The marketplace passes with one warning while it is empty ("Marketplace has no plugins defined"). CI runs without `--strict` until the first plugin lands, then SHOULD switch to `--strict`.
+- CI runs `claude plugin validate . --strict`, so any warning fails the build. Run the same locally before pushing.
 - `claude plugin validate plugins/<name>` validates one plugin and prints [[Anthropic's directory checks|Plugin-Format#plugin-directory]]. Add `--profile directory` to make those fail.
 - Unknown fields warn and are ignored at load, so a warning about a field is a real mistake, not noise.
 
 ## Adding a plugin
 
 1. Create `plugins/<name>/.claude-plugin/plugin.json` with the fields in [[Plugin-Format#plugin-entry-vs-pluginjson]], including `version` (CalVer) and `author`.
-2. Add `skills/` (and commands if needed). Stay within [[what every surface loads|Platform-Support#what-each-surface-loads]]: no top-level `bin/`, no reliance on hooks or local MCP.
-3. Add a remote MCP connector only with a fixed `https://` URL.
-4. Write the plugin's README: what it does, who it is for, how to sign in, and that Team and Enterprise users need an Owner to add the connector.
-5. Add a square PNG icon at `.claude-plugin/icon.png`.
+2. Add `skills/` if the plugin has any, following [[the skill rules|Plugin-Format#skills]]. Stay within [[what every surface loads|Platform-Support#what-each-surface-loads]]: no top-level `bin/`, no reliance on hooks or local MCP.
+3. If it has a connector, add `.mcp.json` per [[the connector rules|Plugin-Format#connectors]] and set `privacyPolicyUrl` in `plugin.json`.
+4. Write the plugin's README: what it does, who it is for, the one-step install line (`/plugin install <name> --marketplace simpleapps-com/augur-plugins`), how to sign in, and the connector URL for a Team or Enterprise Owner to add.
+5. Add a square PNG icon at `.claude-plugin/icon.png` when a 512 px source exists (only a directory listing reads it).
 6. Add an entry to `marketplace.json` with `name`, `source: ./plugins/<name>`, and `category`. No `version`.
 7. Add the plugin to the README's Plugins table and to [[Home#plugins]].
 8. Run `claude plugin validate .` and `claude plugin validate plugins/<name>`, then walk the [[plugin checklist|Testing#each-plugin]].

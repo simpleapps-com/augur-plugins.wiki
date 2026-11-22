@@ -37,6 +37,7 @@ Everything else about the plugin MUST live in `plugin.json`, so one file is the 
 | `license` | `MIT` (SPDX id) |
 | `keywords` | A few discovery terms |
 | `icon` | Path to the icon, see [[Plugin directory|Plugin-Format#plugin-directory]] |
+| `privacyPolicyUrl` | `https://www.simpleapps.com/privacy`. Required in practice for any plugin with a connector: the directory warns without it |
 
 **Why plugin.json and not the entry.** For `displayName`, `description`, `author`, `homepage`, `repository`, `license`, and `keywords`, an entry value overrides `plugin.json` for display. A copy in both places means the entry silently wins when they drift. `version` is the exception: `plugin.json` always wins over the entry. `icon` and the other directory listing fields (`documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`) are valid only in `plugin.json`.
 
@@ -47,6 +48,24 @@ Everything else about the plugin MUST live in `plugin.json`, so one file is the 
 - `engines` MUST NOT be used. Claude Code 2.0.15 through 2.1.75 reject the whole marketplace file if any entry has it, which breaks every plugin for those users, not just one.
 - `relevance` MUST be an object with `topic` and `signals` if used at all. A string is ignored with a warning.
 - `strict` stays at its default (`true`). It governs component fields (`commands`, `agents`, `skills`, `hooks`, `outputStyles`, `themes`), not metadata; with `false`, an entry that declares any component fails to load.
+
+## Connectors
+
+A plugin's remote MCP connector MUST be declared in `.mcp.json` at the plugin root, keeping `plugin.json` to metadata. [`augur-intelligence`](https://github.com/simpleapps-com/augur-plugins/blob/main/plugins/augur-intelligence/.mcp.json) is the reference.
+
+- One server, `type: http`, a fixed `https://` URL. `sse` is deprecated; a `url` without `type` is a config error.
+- The server key SHOULD be short (`intelligence`, not `augur-intelligence`): tools appear in Claude Code as `mcp__plugin_<plugin>_<key>__<tool>`.
+- MUST NOT carry credentials, `headers`, `oauth`, or `${user_config.*}`. The augur services sign users in with standard MCP OAuth and register Claude as a client themselves, so the URL is all a plugin declares. Chat ignores a connector whose URL uses `${user_config.*}`, and anything in the file ships to every installer.
+- The plugin MUST set `privacyPolicyUrl`, and its README MUST give the connector URL so a Team or Enterprise Owner can add it ([[Platform-Support#connectors]]).
+
+## Skills
+
+Skills MUST work in chat, which accepts only six SKILL.md frontmatter keys: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. Any other key (`when_to_use`, `disable-model-invocation`, `argument-hint`, `model`, `paths`, …) is a hard error on claude.ai. `claude plugin validate` does not flag them, so review MUST.
+
+- Skills MUST NOT hardcode a tool name prefix. The same connector's tools are `mcp__claude_ai_<Connector>__<tool>` on claude.ai and `mcp__plugin_<plugin>_<key>__<tool>` in Claude Code; name tools by what they do.
+- Skills SHOULD NOT repeat a connector's own instructions (query workflow, scoping rules). They drift when the server changes; add what a user needs around the connector instead.
+- Ship skills, not commands. Commands are the older format and load as skills in chat anyway.
+- `description` (with any `when_to_use`) is cut at 1,536 characters in listings. Keep SKILL.md under 500 lines; move detail to supporting files.
 
 ## Versioning
 
