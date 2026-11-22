@@ -13,6 +13,7 @@ This wiki is the source of truth for how the marketplace works. The repo [README
 | `simpleapps-work` | SimpleApps staff, working from any device, with Basecamp 2 | `basecamp.augur-mcp.com` | [#4](https://github.com/simpleapps-com/augur-plugins/issues/4) |
 | `augur-build` | Developers, including third parties, building on Augur | none | [#5](https://github.com/simpleapps-com/augur-plugins/issues/5) |
 | `simpleapps-statusline` | SimpleApps developers: status lines in Claude Code ([[a mod|Mods]], Claude Code only) | none | ported from augur-skills |
+| `simpleapps-work-pane` | SimpleApps staff: the [[Work pane|Work-Pane]] for a `simpleapps-work` project ([[a mod|Mods]], Claude Code only) | uses `simpleapps-work`'s | [#14](https://github.com/simpleapps-com/augur-plugins/issues/14) |
 
 **Naming.** `augur-*` plugins are for clients and third parties. `simpleapps-*` plugins are for SimpleApps staff and developers.
 

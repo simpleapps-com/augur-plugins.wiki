@@ -19,16 +19,28 @@ Sources:
 | Runtime pin | `scripts/rules.test.ts` | Each rule agrees with the regex it replaced on thousands of generated inputs, so the proof is about the code that actually runs |
 | Shell | `scripts/validate.ts` | Reads files and reports; calls the proved rules for every decision about a value |
 
+A mod's decisions are proved the same way, with the proved file inside the plugin, since an installed plugin has only its own folder. The Work pane has two: `models/WorkPane.dfy` for the pane (rules `plugins/simpleapps-work-pane/scripts/pane-rules.ts`, link `models/links/work-pane-rules.dfy`) and `models/WorkData.dfy` for the work scripts (`work-rules.ts`, `work-data-rules.dfy`). `validate.ts`, the tests, lint and typecheck cover `plugins/*/scripts/` as they do `scripts/`. `pnpm proofs` verifies every model and link as one Dafny program, so a top-level name in one proved file MUST NOT repeat in another (a plugin's copy of a helper takes its own name).
+
+A regex is a decision, and lsc cannot translate one: write it as a code-unit scanner that makes the same leftmost, greedy match, state the regex in the model, and pin the scanner to the original regex in the tests over thousands of generated inputs (`work-rules.test.ts` is the example).
+
 `lemmascript.json` sets JavaScript string semantics (UTF-16 code units), as atlas does, so the proofs count characters the way the code does.
 
 ## Rules
 
 - **Code is TypeScript.** LemmaScript proves only TypeScript, so all code in this repo MUST be TypeScript (`.ts`, or `.tsx` in a mod): no Python, and no new JavaScript. Scripts run with Node's type stripping (`node scripts/validate.ts`), so there is no build step. The only exceptions are tool configs that their tools load as JavaScript (`eslint.config.mjs`, `prettier.config.mjs`) and `scripts/check-banned-strings.sh`, a shell wrapper around `git grep` with no decisions of its own.
-- **Model first.** A new rule starts in `models/Marketplace.dfy`, then the code, then the link.
+- **Proofs always come before code** (owner, 2026-11-22). A new rule starts in the model (`models/<Area>.dfy`), then its proved functions and their link, and only then the code that uses them. Code MUST NOT be written ahead of its proof, and proofs MUST NOT be deferred to a later issue.
 - **Every decision is proved.** File reading, JSON, regex, `await`, and classes stay in thin unproved shells that only call proved functions (lsc can't translate them; atlas `models/LSC-GAPS.md`).
 - **No escapes.** Hand-written Dafny (the model, links, and additions to a generated `.dfy`) MUST NOT use `assume`, `{:axiom}`, `{:verify false}`, `{:trusted}`, or `expect`. `scripts/validate.ts` fails one.
 - **Tests still pin the runtime** at 100% coverage: a proof is about the Dafny translation, and a test shows JavaScript agrees.
 - After changing a proved `.ts`: `pnpm exec lsc regen --backend=dafny scripts/<file>.ts`, then re-add any hand proof steps.
+
+lsc's translation, as found here (0.6.11; check again on each upgrade):
+
+- An `//@ ensures` becomes a separate `<f>_ensures` lemma, so callers never see it. When a caller needs a bound (a run's end, an index), copy the lemma's `ensures` lines into the function's own header in the `.dfy` (an addition); Dafny then proves it by the function's induction and every caller gets it.
+- `toLowerCase` translates to an `{:axiom}` function: an escape in generated code, which `validate.ts` does not see. Lower ASCII with a proved function instead (`lower` in `work-rules.ts`).
+- `const x = arr[k]` becomes an `Option`; read fields in place, and write `arr[k]!` where TypeScript's strict index checks need it (lsc keeps the bound as a proof obligation).
+- A parameter named after a Dafny keyword (`assigned`, `to`) breaks the generated file or its checks: rename it.
+- A branch no input reaches still counts against 100% branch coverage: restructure it away (a `requires` or an `ensures` that rules it out) rather than leaving it to the tests.
 
 ## Running
 
@@ -43,3 +55,4 @@ Sources:
 
 - The status line mod's decisions (meter colours, cache ages, wrapping): next, by pulling them out of `hooks/register.tsx` into proved functions ([[Mods]]).
 - `scripts/check-banned-strings.sh`: shell; `git grep` does the matching.
+- The [[Work pane|Work-Pane]]'s shells (`hooks/register.tsx`, `scripts/lib/`) keep what is plumbing rather than a rule: `Map`/`Set` lookups, defaults for JSON fields that are missing (`??`), file framing (the `---` lines, paths), message and Markdown templates, and matching the connector's "no connected MCP tool" error text. Every rule about a value they read is proved.
