@@ -1,6 +1,6 @@
 # Proofs
 
-Code here is proved, not only tested: every decision is a small TypeScript function annotated with LemmaScript, translated to Dafny, and proved to match a hand-written model of how the marketplace must behave. This is the platform's way of working, taken from atlas, and the direction for all SimpleApps development.
+Code here is proved, not only tested: every decision is a small TypeScript function annotated with LemmaScript, translated to Dafny, and proved to match a hand-written model of how the marketplace must behave. This is the platform's way of working, led by atlas, and the standard for all SimpleApps development. The `augur-build` plugin's `lemma-driven-design` skill teaches the pattern itself, test-driven design with proofs, with LemmaScript and Dafny as the TypeScript tooling (`plugins/augur-build/skills/lemma-driven-design/`); when a lesson here applies beyond this repo, add it to that skill too.
 
 Sources:
 

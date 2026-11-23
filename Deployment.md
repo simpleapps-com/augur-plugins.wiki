@@ -10,8 +10,8 @@ Commit the work, open a pull request against `main`, and merge it once CI passes
 
 1. The lefthook hooks MUST be installed (`pnpm --dir repo install`; `git -C repo config --get core.hooksPath` prints nothing) and the banned-strings list MUST exist; see [[Development#setup]]. MUST NOT commit with `--no-verify`.
 2. Run `pnpm --dir repo quality`, `pnpm --dir repo proofs` ([[Proofs]]), and `claude plugin validate repo --strict`. Any failure: stop.
-3. Work on a branch `<type>/<N>-<slug>` from `main` (`feat`, `fix`, `chore`, `docs`).
-4. Commit with a Conventional Commits message that ends with `Closes #N`.
+3. Work on a branch `<type>/<N>-<slug>` from `main` (`feat`, `fix`, `chore`, `docs`), or `<type>/<slug>` when the work has no issue.
+4. Commit with a Conventional Commits message, ending with `Closes #N` (or `Refs #N` for part of an issue) when an issue exists. An issue is optional: work the user asked for directly is submitted without one, and Submit MUST NOT create an issue just to link it. Creating an issue needs the user's explicit approval (`.claude/rules/git-safety.md`).
 5. Push the branch: `git -C repo push -u origin <branch>`. The pre-push hook scans every commit being pushed.
 6. Open a PR: `gh pr create --repo simpleapps-com/augur-plugins --base main --body-file tmp/pr-body.txt`.
 7. Wait for the Validate check: `gh pr checks <N> --repo simpleapps-com/augur-plugins --watch`. Any failure: stop and leave the PR open.
