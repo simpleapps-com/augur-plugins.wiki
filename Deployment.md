@@ -1,8 +1,18 @@
 # Deployment
 
-How changes reach `main` and how a plugin is released. There is no staging: users install straight from the default branch on GitHub, so `main` is production. This page has no Deploy section, and `/stage` does not apply.
+<!-- repo-merge: squash -->
+<!-- repo-ci-workflow: validate.yml -->
+<!-- repo-release: pr -->
+<!-- repo-versioning: calver -->
+<!-- repo-version-file: .claude-plugin/plugin.json -->
+<!-- repo-release-scope: plugins/* -->
+<!-- repo-deploy: none -->
 
-Every git write below needs the user's approval; invoking `/submit` or `/publish` is that approval.
+How changes reach `main` and how a plugin is released. There is no staging: users install straight from the default branch on GitHub, so `main` is production, and deploying to staging does not apply (`repo-deploy: none`).
+
+The comments above are the settings the augur-build `repo` skill reads (`/repo submit`, `/repo publish`); its checks come from `code-checks` on [[Development]]. The steps below say the same thing for people.
+
+Every git write below needs the user's approval; invoking `/submit` or `/publish` (or `/repo submit`, `/repo publish`) is that approval.
 
 ## Submit
 
@@ -17,7 +27,7 @@ Commit the work, open a pull request against `main`, and merge it once CI passes
 7. Wait for the Validate check: `gh pr checks <N> --repo simpleapps-com/augur-plugins --watch`. Any failure: stop and leave the PR open.
 8. Merge: `gh pr merge <N> --repo simpleapps-com/augur-plugins --squash --delete-branch`.
 9. Switch `repo/` back to `main` and fast-forward it to `origin/main`.
-10. Clean up: delete the local branch (`git -C repo branch -D <branch>`, since a squash merge leaves git calling it unmerged), and only once its tip equals the merged PR's last commit (`gh pr view <N> --json headRefOid`); then `git -C repo fetch --prune origin`, and remove the `tmp/` message files. Running Submit is the approval for this delete. `.claude/settings.json` allows `Bash(git -C repo:*)` (owner, 2026-11-22), so the cleanup commands (`branch -D`, `fetch --prune`, `worktree remove`) run without a prompt; the rule only skips the prompt, and git writes still follow `.claude/rules/git-safety.md`: only on the user's command. Cleanup is always the agent's job: it MUST NOT leave a merged branch, a `tmp/` file, a stash, or a worktree behind, and it clears any older merged leftovers it finds the same way. A local branch whose tip differs from its PR holds unpushed work: keep it and report it.
+10. Clean up: delete the local branch (`git -C repo branch -D <branch>`, since a squash merge leaves git calling it unmerged), and only once its tip equals the merged PR's last commit (`gh pr view <N> --json headRefOid`); then `git -C repo fetch --prune origin`, and remove the `tmp/` message files. Running Submit is the approval for this delete. `.claude/settings.json` allows `Bash(git -C repo:*)` (owner, 2026-11-22), so the cleanup commands (`branch -D`, `fetch --prune`, `worktree remove`) run without a prompt; the rule only skips the prompt, and git writes still follow `.claude/rules/git-safety.md`: only on the user's command. Cleanup is always the agent's job: it MUST NOT leave a merged branch or a `tmp/` file of its own behind, MUST report any stash or worktree it finds (removing one is the user's call), and it clears any older merged branches it finds the same way. A local branch whose tip differs from its PR holds unpushed work: keep it and report it.
 11. Report the PR URL, the Validate status, the merge commit, and what was cleaned up.
 
 **First commit only.** While the remote has no commits, there is no `main` for a PR to target. The first commit goes directly on `main` and is pushed with `git -C repo push -u origin main`; steps 3 and 6 are skipped. GitHub then treats `main` as the default branch.

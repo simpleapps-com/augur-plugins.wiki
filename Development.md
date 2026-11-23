@@ -47,6 +47,10 @@ The repo and wiki are public. Client names, site ids, project ids, credentials, 
 
 ## Quality
 
+<!-- code-checks: quality, proofs, plugin:validate -->
+
+The augur-build `code` skill runs these three scripts for `/code quality` and before `/repo submit` and `/repo publish`: `pnpm quality`, `pnpm proofs` ([[Proofs]]) and `pnpm plugin:validate` (`claude plugin validate . --strict`, [[Development#validation]]).
+
 `pnpm quality` runs, in order, stopping at the first failure: Prettier (`format:check`), ESLint (`lint`, with `@simpleapps-com/augur-config`), `tsc` (`typecheck`), Knip (`knip`, unused files and dependencies), the script tests at 100% line, branch, and function coverage (`test`), and `scripts/validate.ts` (`validate`). The pre-push hook and CI both run it. Markdown is not formatted: it is hand-written.
 
 `scripts/validate.ts` checks what `claude plugin validate` does not:
@@ -56,6 +60,7 @@ The repo and wiki are public. Client names, site ids, project ids, credentials, 
 - `SKILL.md`: only the six keys claude.ai accepts, name rules, description at most 1,024 characters, the 5K-token budget ([[Skill-Authoring]])
 - `.mcp.json`: `http` on `augur-mcp.com`, keyed by its `title`, with a `description`, no `headers`, `headersHelper`, or `oauth` ([[Plugin-Format#connectors]])
 - `hooks/hooks.json` and `.claude/CLAUDE.md` (under 200 lines)
+- shared blocks in `SKILL.md` files (`<!-- shared:<name> -->` … `<!-- /shared:<name> -->`) are closed, and every copy of a name is identical: the git safeguard the `repo` and `wiki` skills both carry cannot drift
 
 A new rule in the wiki SHOULD get a check here, with a test.
 
