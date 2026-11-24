@@ -14,6 +14,7 @@ This wiki is the source of truth for how the marketplace works. The repo [README
 | `augur-build` | Developers, including third parties, building on Augur | none | [#5](https://github.com/simpleapps-com/augur-plugins/issues/5) |
 | `simpleapps-statusline` | SimpleApps developers: status lines in Claude Code ([[a mod|Mods]], Claude Code only) | none | ported from augur-skills |
 | `simpleapps-work-pane` | SimpleApps staff: the [[Work pane|Work-Pane]] for a `simpleapps-work` project ([[a mod|Mods]], Claude Code only) | uses `simpleapps-work`'s | [#14](https://github.com/simpleapps-com/augur-plugins/issues/14) |
+| `augur-php-lsp` | Developers on the Augur monorepo: Intelephense tuned for it, vendor copies and caches out of the index (an LSP plugin, Claude Code only) | none | [#36](https://github.com/simpleapps-com/augur-plugins/issues/36) |
 
 **Naming.** `augur-*` plugins are for clients and third parties. `simpleapps-*` plugins are for SimpleApps staff and developers.
 
@@ -21,7 +22,7 @@ This wiki is the source of truth for how the marketplace works. The repo [README
 
 ## Principles
 
-- **Every surface.** Plugins MUST work in claude.ai chat, Desktop, Cowork, and Claude Code. That rules out components chat ignores or refuses; see [[what each surface loads|Platform-Support#what-each-surface-loads]]. The one exception is a [[mod|Mods]], which only exists in Claude Code: it ships as its own plugin and says "Claude Code only".
+- **Every surface.** Plugins MUST work in claude.ai chat, Desktop, Cowork, and Claude Code. That rules out components chat ignores or refuses; see [[what each surface loads|Platform-Support#what-each-surface-loads]]. Two kinds of plugin are the exception, because they exist only in Claude Code: a [[mod|Mods]] and an LSP plugin (a `.lsp.json` language server, which chat and Cowork ignore). Each ships as its own plugin, says "Claude Code only" in its `plugin.json` description and README, and carries the `claude-code-only` marketplace tag.
 - **Public by default.** The repo and wiki are public. Nothing private is committed, and a [[local banned-strings check|Development#banned-strings-check]] blocks commits and pushes that would publish client names, ids, or internal hostnames.
 - **Plain language.** Plugin text says "ERP" and names Prophet 21 only minimally. No internal table or field names.
 - **Fresh history.** Content is written fresh or copied in. History is never imported from other repos.

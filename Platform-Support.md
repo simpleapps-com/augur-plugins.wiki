@@ -23,6 +23,7 @@ What this means for augur plugins:
 - Plugins MUST be built from skills and commands, plus at most one remote MCP connector with a fixed URL.
 - Plugins MUST NOT have a top-level `bin/`: chat and Cowork refuse the whole plugin. Executables, if ever needed, go in `scripts/`.
 - Plugins MUST NOT depend on hooks, agents, or local MCP servers for core behaviour, because chat ignores them.
+- The exceptions are Claude Code-only plugins ([[Home#principles]]): a [[mod|Mods]], and an LSP plugin such as `augur-php-lsp`. Its `.lsp.json` maps server names to `command` (a binary on the user's PATH, which the plugin does not install), `args`, `extensionToLanguage` and `settings` (sent by `workspace/didChangeConfiguration`). It MUST NOT hold a licence key or other secret; `scripts/validate.ts` checks this ([[Development#quality]]).
 
 Limits: 5,000 files and 200 MB per plugin; 25 self-added marketplaces per account per organization.
 

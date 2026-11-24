@@ -6,11 +6,13 @@ The `simpleapps-work-pane` plugin: a [[mod|Mods]] for SimpleApps staff that keep
 
 The pane runs in a session opened in a person's `simpleapps-work` project and uses that project's `work/` folder where it is (`$.session.root()` + `/work`), with the same processes that built it. Nothing moves into the plugin's own data folder. Fetched Basecamp records go in the project's `tmp/` (client data, never in a repo).
 
+The pane SHOULD run only in that project. A user-scope install loads it in every project, so the mod checks for `<root>/work/README.md` first: without it, a session start registers `/work` and nothing else (no pane, no `gh`, no timer), and `/work` only says where the pane runs. The proved `startsPane` and `commandStep` decide it (`models/WorkPane.dfy`, GH #33). To keep it from loading elsewhere at all, the project enables it in its checked-in `.claude/settings.json` (`enabledPlugins`), and each person installs it at user scope and disables it there; project settings override the user setting. `--scope local` and `--scope project` fail when the project's `.claude` is a symlink, as in `simpleapps-work` (`SymlinkWriteRefusedError`). Steps: the README's [Install](https://github.com/simpleapps-com/augur-plugins/tree/main/plugins/simpleapps-work-pane#install) (GH #33).
+
 | Part | Path | Does |
 |------|------|------|
 | Pane | `hooks/register.tsx` | Checks for changes on a timer, draws the pane, fetches changed Basecamp todos through the `SimpleApps Basecamp` connector (from `simpleapps-work`), runs the scripts |
 | Scripts | `scripts/work.ts`, `scripts/lib/` | `work <command> --root <project>/work`: everything that reads or writes `work/`. Node 22.18+ type stripping, no build |
-| Rules | `scripts/pane-rules.ts`, `scripts/work-rules.ts` | Every decision about a value, proved ([[Proofs]]) |
+| Rules | `scripts/pane-rules.ts`, `scripts/work-rules.ts` | Every decision about a value, every list the pane builds, and each step of the check and sync cycle, proved ([[Proofs]]); `models/WorkPane.dfy` names what stays in the shell (I/O, parsing, words built from numbers) and the test pinning each |
 
 It replaces the project's own `work` mod, which MUST be turned off when this plugin is installed: both register `/work` and a pane named `work`. The connector is reached as `plugin:simpleapps-work:SimpleApps Basecamp` (`$.mcp.connect`, then `$.mcp.call` with the name it returns). A mod's own connector calls ask no permission. The pane reports what the machine lacks: `node` on the PATH (`$.session.machine()`), a signed-in `gh` (`gh auth status`), the connector.
 
@@ -24,7 +26,11 @@ A project server on the connector's URL (`https://basecamp.augur-mcp.com`, such 
 | `hubs/<hub>/README.md` | A client or project: its `repos`, `followed_repos`, `basecamp_projects`, `sites` |
 | `hubs/<hub>/items/<id>.md` | One open GitHub issue or PR (`gh-<repo>-<n>`, `gh-<owner>.<repo>-<n>` outside the org) or Basecamp todo (`bc-todo-<n>`) |
 | `briefs/brief-<hub>.md` | A living site brief: a summary `/site-brief` writes, then facts `work refresh` rewrites |
-| `LIST.md`, `chart.md`, `chart.html`, `graph.json`, `sync.log` | Generated: the pick list, the Mermaid chart, the reference graph, one line per run |
+| `LIST.md` | Generated, the pick list as two tables (GH #41): Basecamp todos assigned to you (Site, BC, Title; Site is the hub's first `sites` entry, else the hub id; by site, then newest first) and open issues in watched repos (Repo, Issue, Title; by repo, then number). Proved `siteOf`, `todoOrder`, `issueOrder` |
+| `chart.md`, `chart.html`, `graph.json`, `sync.log` | Generated: the Mermaid chart, the reference graph, one line per run |
+| `check.log` | One line per check the pane ran (`work log-check`, GH #34); appended atomically, trimmed to the last 200 past 400 |
+
+Every Markdown table cell the scripts write (the briefs, the digest, the list) goes through the proved `tableCell`: `|` escaped, each run of whitespace one space. `TableCellIsOneCell` (`models/WorkData.dfy`) proves a cell has no line end and no unescaped `|`, so no value can split its row.
 
 `org` names the GitHub org a bare repo name is in; `simpleapps-com` when not set. Frontmatter is a strict YAML subset (`key: value`, `key: [a, b]`, `key:` then `  - item`); a value written by the scripts reads back unchanged ([[Proofs]]).
 
@@ -35,6 +41,17 @@ An item's text (its description and each `### <author> · <when>` comment) links
 ## Check and Sync
 
 A **check** (every `sync_minutes`, once per interval across sessions) counts your open Basecamp todos (`count_my_todos`, whose fingerprint changes on any edit), the open issues per watched repo, and what changed since the last Sync (`list_my_todo_index` diffed against `work/`, one GitHub search for everything updated since). With `auto_sync`, a change starts a Sync. While the connector is still connecting, the check retries every 15 seconds, at most 8 times.
+
+Each check that runs is logged by the scripts, not the pane (`work log-check`): its time, trigger, `ok` or `failed` with the parts it could not read, and whether it started a sync (proved `startsAutoSync`, the sync claimed in the same step, so the line is true).
+- The line is made single-line (proved `oneLine`) and appended in one atomic write. Past 400 lines (`logOverflows`) the file is trimmed to its last 200 through a temp file and a rename. Only a line written during that rare trim can be lost; `sync.log` is written the same way.
+- A tick that is not due logs nothing, so a gap means no session was checking. A failing retry with retries to come logs nothing either (`logsCheck`). `work status` reports `last_check` and `stale`: no ok line in `check.log` or `sync.log` within 3 × `sync_minutes` (proved `isOkLogLine`, `isWorkStale`, `models/WorkData.dfy`). An ok check keeps work/ current even when it found nothing to sync. The pane shows stale only after a failed check (`showsStale`), so a pane reopened after a gap does not flash it. With `work status` unreadable it shows the staleness of its own `$.store` record of the last ok check or full sync (`staleShown`). A headless `/work` waits for the opening check and any running sync, and reuses that reading unless the connector was not yet loaded (`commandChecks`). Per the mods docs a reload stops timers and fires `session.start` again (which re-arms), and `/clear`, `/resume` and `/branch` reset `$.state` without `session.start`; nothing documents a timer stopping there, so the log, not a re-arm, is how a silent gap shows (GH #34).
+
+**Without an open session (GH #35).** Checks happen only where a session has the pane loaded, so `auto_sync` alone does not keep `work/` current overnight. The README's "Sync without an open session" schedules a headless `claude -p "/work check" --no-session-persistence --permission-prompts none` from the project folder (launchd, cron, a systemd timer, or Task Scheduler). It schedules `check`, not `sync`: a check syncs only on a change and logs to `check.log` like any other. A fresh `claude -p` starts with the connector still connecting, so `/work check` and `/work sync` wait for it: up to three 2 s waits (proved `waitsForConnector`). `/work check` also looks again up to three times when the connector connected but its tools were not callable yet. A sync that still cannot read Basecamp refreshes GitHub with `work refresh --partial`:
+- its `sync.log` line says `partial`, which `isOkLogLine` does not count;
+- the linked pass does not run (`runsLinkedPass`), so no line of that sync reads `ok` (model: `UnreadBasecampWritesNoOkLine`);
+- it records no last-sync time (proved `recordsFullSync`).
+
+So a Basecamp that stays unread turns `work status` `STALE` instead of looking synced. Not yet measured: whether a headless mod command uses model tokens.
 
 A **Sync** fetches the changed todos (`get_todo`, five at a time) and the briefs' project todos (`list_todos`, all or nothing), then runs `work refresh`:
 

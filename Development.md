@@ -21,6 +21,7 @@ How the repo is laid out, how to set up a clone, how the banned-strings check ke
 1. Clone the repo and its wiki. Install Node 24 and pnpm.
 2. Run `pnpm install` in the repo, once per clone. It installs the tools and the lefthook git hooks (`lefthook.yml`).
 3. Create the banned-strings list (see below). Until it exists, every commit is blocked.
+4. For the TypeScript LSP in Claude Code (`typescript-lsp` plugin), symlink the repo's packages into the project folder, once: `ln -s repo/node_modules node_modules` from the project folder. The server starts there and otherwise finds no TypeScript. A mod's `claude-code` types still need one `claude --plugin-dir plugins/<name>` session ([[Mods#develop-and-test]]). The augur-build `code` skill's quality reference carries the same note.
 
 | Hook | Runs |
 |------|------|
@@ -60,6 +61,7 @@ The augur-build `code` skill runs these three scripts for `/code quality` and be
 - `SKILL.md`: only the six keys claude.ai accepts, name rules, description at most 1,024 characters, the 5K-token budget ([[Skill-Authoring]])
 - `.mcp.json`: `http` on `augur-mcp.com`, keyed by its `title`, with a `description`, no `headers`, `headersHelper`, or `oauth` ([[Plugin-Format#connectors]])
 - `hooks/hooks.json` and `.claude/CLAUDE.md` (under 200 lines)
+- `.lsp.json`: valid JSON; each server has a binary `command` (no spaces unless an absolute path, proved `isLspCommand`) and an `extensionToLanguage` object; no key at any depth holds a secret (`licenceKey` or `licenseKey`, proved `isSecretKey`), since the file ships to every installer
 - shared blocks in `SKILL.md` files (`<!-- shared:<name> -->` … `<!-- /shared:<name> -->`) are closed, and every copy of a name is identical: the git safeguard the `repo` and `wiki` skills both carry cannot drift
 
 A new rule in the wiki SHOULD get a check here, with a test.
