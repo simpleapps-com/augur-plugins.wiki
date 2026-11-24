@@ -61,6 +61,9 @@ Rules:
 - Name files for their content (`references/pricing-rules.md`, not `doc2.md`). Forward slashes only.
 - A reference file over 100 lines starts with a table of contents.
 - For a script, say whether Claude should **run** it or **read** it.
+- `${CLAUDE_SKILL_DIR}` (the skill's installed folder) is filled in only in `SKILL.md` and its `allowed-tools`, not in reference files. Put a script's runnable path in `SKILL.md`; a reference file points to it there.
+- `allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/<name>.ts *)` pre-approves that one script while the skill is active (Claude Code only), so it runs without a prompt. The `repo` skill's `cleanup-plan.ts` is the example.
+- A script a skill runs is TypeScript under `skills/<skill>/scripts/`, run with plain `node` (22.18 or later). If it makes decisions, prove them ([[Proofs]]) and say what the skill does when the script cannot run (chat, no Node, bad input): the safe outcome, never a guess.
 
 ## Rules for augur plugins
 
