@@ -71,12 +71,42 @@ These come from where our plugins run ([[Platform-Support#what-each-surface-load
 
 - **Chat-safe frontmatter.** Only `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. Any other key (`when_to_use`, `disable-model-invocation`, `argument-hint`, `model`, `paths`, …) is a hard error on claude.ai ([CC]). `claude plugin validate` does not catch it; review MUST.
 - **No local machinery.** No reliance on Bash, `gh`, git, `jq`, local files, the clipboard, or Chrome: chat has none. `` !`command` `` injection does not run on claude.ai ([CC]). Anything Claude Code-only MUST say so.
-  - **Exception: workflow skills** (augur-build's `wiki`, `repo`, `code`, `augur-packages`, `rules`; simpleapps-work's `wip`) exist to run git, `gh` and the project's scripts, or to read and write the project's own files. They MAY rely on them when they say what happens on each surface (a table or a short paragraph) and do something useful in chat without them (draft, review). Invoking one of their subcommands is the approval for the writes that subcommand lists; that replaces "ask before every write" below for those writes only.
+  - **Exception: workflow skills** (augur-build's `wiki`, `repo`, `code`, `augur-packages`, `rules`, `launcher`; simpleapps-work's `wip`) exist to run git, `gh` and the project's scripts, or to read and write the project's own files (`launcher`: one file in the user's bin folder, after a yes). They MAY rely on them when they say what happens on each surface (a table or a short paragraph) and do something useful in chat without them (draft, review). Invoking one of their subcommands is the approval for the writes that subcommand lists; that replaces "ask before every write" below for those writes only.
 - **Tools by connector name, not prefix.** [BP] asks for fully qualified tool names (`ServerName:tool_name`). The raw prefixes differ by surface (`mcp__claude_ai_<Connector>__…` vs `mcp__plugin_<plugin>_<key>__…`), so name the connector by its display name and the tool by what it does: "the Augur API connector's discovery tool". Connector names: [[Plugin-Format#connectors]].
 - **Do not repeat the connector.** Each augur server sends its own instructions (workflow, scoping, write rules). A skill adds what sits around the connector, and MAY restate a safety rule (such as confirm before writing) on purpose.
 - **Ask before every write.** A skill that can change live data MUST show the exact change and wait for a yes. Low freedom, per [BP].
 - **Public text.** "ERP", Prophet 21 named minimally, no internal table or field names, no client names or ids, even as examples ([[Development#banned-strings-check]]).
-- **Skills, not commands.** Commands are the older format and load as skills in chat anyway.
+- **Skills do the work; a command only adds the hint.** All behaviour lives in the skill. A command is a thin front door for the typed hint (see [Subcommands and argument hints](#subcommands-and-argument-hints)); chat loads commands as skills.
+
+## Subcommands and argument hints
+
+A skill with several jobs is one skill with subcommands (`/repo submit`, `/launcher audit`), not one skill per job. The text after the name reaches the skill as its argument; the skill's `SKILL.md` lists the subcommands and says what each does, and what a bare call does.
+
+Claude Code shows a typed hint (`[write | audit]`) only for a command, not a skill: skill frontmatter can't carry `argument-hint` in a chat plugin. So each skill with subcommands gets a matching command:
+
+1. **The skill** holds every step, the subcommand table, and the bare-call default. Its `description` names the subcommands, which the `/` menu shows.
+2. **The command** is `commands/<skill>.md`, named as the skill, and does nothing but hand over:
+
+   ```markdown
+   ---
+   name: launcher
+   description: Install or check cld, which updates Claude Code and then starts it. Subcommands write or audit.
+   argument-hint: "[write | audit]"
+   ---
+
+   Use the `launcher` skill and run its `$ARGUMENTS` subcommand. With no argument, run `audit`.
+   ```
+
+   - `argument-hint` lists every subcommand, `[a | b | c]`, in the skill's order, plus `[...]` for any further argument.
+   - The body names the skill, passes `$ARGUMENTS`, and repeats the bare-call default. No steps, rules or safeguards: those stay in the skill, so the two can't drift.
+   - Keep the command in step with the skill: adding, renaming or removing a subcommand changes both.
+3. **Commands come from the `commands/` folder.** MUST NOT list them in `plugin.json` as an object (`"commands": { "launcher": { "argumentHint": … } }`): Claude Code accepts it, but claude.ai rejects the whole plugin's commands ("commands must be a string or list, not a dict"; [[Platform-Support]]).
+
+**Typing it.** The hint shows after the full name and a space: `/augur-build:launcher ` → `[write | audit]`. Type `/launch`, press Tab (it fills in the full name), then space. The short name `/launcher` runs the command but shows no hint. A command and its skill sharing a name is fine in Claude Code: the command owns the `/` entry, and the skill stays loadable by its description.
+
+**A bare call.** The body repeats the skill's default when it has one (`launcher` runs `audit`, `wiki` runs `load`; `rules`, whose skill names none, runs its read-only `audit`); a default too long to repeat is named instead (`wip`: "do what the skill says for a bare call"). When the skill defines none, the body says to list the subcommands and ask which to run (`repo`, `code`, `augur-packages`), so a bare call never guesses, and never guesses a git write.
+
+**Status.** Every skill with subcommands has its command: augur-build's `launcher`, `rules`, `repo`, `code`, `wiki` and `augur-packages`, and simpleapps-work's `wip`. Verified in Claude Code 2.1.332 (`launcher`). Not yet verified on claude.ai or Cowork, where the command loads as a skill: `argument-hint` there, or two skills with one name, may be rejected. A claude.ai sync after the release is the check.
 
 ## Testing
 

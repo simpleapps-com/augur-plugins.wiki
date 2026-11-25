@@ -28,6 +28,20 @@ How the repo is laid out, how to set up a clone, how the banned-strings check ke
 | `pre-commit` | The banned-strings check on staged files |
 | `pre-push` | The banned-strings check on every commit being pushed, then `pnpm quality` |
 
+## Claude Code rules
+
+`.claude/` is written and checked by augur-build's `rules` skill (`/rules write`, `/rules audit`), not copied from another repo. It has three layers:
+
+| File | Holds | Loads |
+|------|-------|-------|
+| `CLAUDE.md` | Facts and links: setup, the check commands, where versions live, every wiki page | Every prompt |
+| `rules/*.md` without `paths` | The skill's fixed cores (git, verify, subagents, TL;DR, no memory, lessons), the written rules, and `project.md`: this repo's musts, one line each, linking the wiki section that explains it | Every prompt |
+| `rules/*.md` with `paths` | `proofs.md` (models, proved scripts, `LemmaScript-files.txt`) and `skills.md` (plugin skills, commands, `plugin.json`) | Only when a matching file is read or edited |
+
+- **Musts live in rules, the explanation in the wiki.** A rule changes only by PR; a wiki page can be edited in the browser. A rule states the must and links here, and the wiki never restates it word for word.
+- **`paths` patterns start with `**/`.** The project folder's `.claude` is a symlink to `repo/.claude`, and sessions run from the project folder. `**/models/**` matches either way. Tested in Claude Code 2.1.332 after a restart: reading `models/Repo.dfy` loaded `proofs.md`, reading a plugin `SKILL.md` loaded `skills.md`, and neither loaded at session start.
+- **No auto memory.** The `no-memory` rule sends corrections to `rules/lessons.md`, behaviours to a rule, and project knowledge to this wiki.
+
 ## Banned-strings check
 
 The repo and wiki are public. Client names, site ids, project ids, credentials, and internal hostnames MUST NOT be committed. The banned-strings check blocks a commit or push that contains any string on a list.
