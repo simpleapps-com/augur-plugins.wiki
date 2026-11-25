@@ -76,7 +76,8 @@ The augur-build `code` skill runs these three scripts for `/code quality` and be
 - `.mcp.json`: `http` on `augur-mcp.com`, keyed by its `title`, with a `description`, no `headers`, `headersHelper`, or `oauth` ([[Plugin-Format#connectors]])
 - `hooks/hooks.json` and `.claude/CLAUDE.md` (under 200 lines)
 - `.lsp.json`: valid JSON; each server has a binary `command` (no spaces unless an absolute path, proved `isLspCommand`) and an `extensionToLanguage` object; no key at any depth holds a secret (`licenceKey` or `licenseKey`, proved `isSecretKey`), since the file ships to every installer
-- shared blocks in `SKILL.md` files (`<!-- shared:<name> -->` … `<!-- /shared:<name> -->`) are closed, and every copy of a name is identical: the git safeguard the `repo` and `wiki` skills both carry cannot drift
+- shared blocks in `SKILL.md` and `references/*.md` files (`<!-- shared:<name> -->` … `<!-- /shared:<name> -->`) are closed, and every copy of a name is identical: the git safeguard the `repo` and `wiki` skills both carry, the Help block every skill carries, and the web-vitals reading in `web-vitals` and `code`'s `verify.md` cannot drift
+- every SKILL.md carries the shared Help block, and every command's `argument-hint` lists `help`; a command's `description` is its same-named skill's, word for word
 
 A new rule in the wiki SHOULD get a check here, with a test.
 

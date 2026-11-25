@@ -11,6 +11,7 @@ This wiki is the source of truth for how the marketplace works. The repo [README
 | `augur-intelligence` | Business users asking ERP questions in plain language, read-only | `intelligence.augur-mcp.com` | [#2](https://github.com/simpleapps-com/augur-plugins/issues/2) |
 | `augur-api` | Site admins reading and managing their site's Augur services data | `api.augur-mcp.com` | [#3](https://github.com/simpleapps-com/augur-plugins/issues/3) |
 | `simpleapps-work` | SimpleApps staff, working from any device, with Basecamp 2 | `basecamp.augur-mcp.com` | [#4](https://github.com/simpleapps-com/augur-plugins/issues/4) |
+| `simpleapps-seo` | The SimpleApps team first, and clients with a Semrush API plan: SEO data through Semrush, and a site's findings turned into reviewed cleanup tasks | `mcp.semrush.com` (Semrush's own) | [#64](https://github.com/simpleapps-com/augur-plugins/issues/64) |
 | `augur-build` | Developers, including third parties, building on Augur | none | [#5](https://github.com/simpleapps-com/augur-plugins/issues/5) |
 | `simpleapps-statusline` | SimpleApps developers: status lines in Claude Code ([[a mod|Mods]], Claude Code only) | none | ported from augur-skills |
 | `simpleapps-work-pane` | SimpleApps staff: the [[Work pane|Work-Pane]] for a `simpleapps-work` project ([[a mod|Mods]], Claude Code only) | uses `simpleapps-work`'s | [#14](https://github.com/simpleapps-com/augur-plugins/issues/14) |

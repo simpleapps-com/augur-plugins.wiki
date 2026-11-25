@@ -33,5 +33,9 @@ Run for a new plugin and for every release. Each surface is a separate check, be
 - [ ] On a Team or Enterprise account, the connector shows "Not added" until an Owner adds it, and connects after
 - [ ] A new `version` reaches an existing install after an update ([[Platform-Support#updates]])
 - [ ] Plugin text says "ERP", names Prophet 21 only minimally, and has no internal table or field names
+- [ ] `/<skill> help` (and `/<command> help` for a mod) answers with how it is used, and changes nothing
+- [ ] Outside facts in its skills and README link a page that states them ([[Skill-Authoring]])
+
+For `simpleapps-seo`, the release check in Claude Code: `/mcp` connects the Semrush server at `https://mcp.semrush.com/v2/mcp` with a Semrush sign-in, one `domain_overview` report runs with its units stated, and `web-vitals` returns a PageSpeed Insights result for one public page.
 
 A Claude Code-only plugin (a mod, or an LSP plugin) is checked in Claude Code only, plus a check that claude.ai chat and Cowork install it without error. For an LSP plugin, the release check is a live lookup in the project it serves. For `augur-php-lsp`, in the Augur monorepo after indexing: `findReferences` on `AmznSpHelper::patchFulfillmentQuantity` returns its caller in `packages/markets/src/Helpers/AmznListingsItemsHelper.php`, and nothing under `vendor/`.

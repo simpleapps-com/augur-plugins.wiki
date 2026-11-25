@@ -58,6 +58,8 @@ Plugin names starting `claude-`, `anthropic-`, or `cc-plugin-` are rejected ([Re
 
 Key events: `session.start`, `prompt.submit`, `turn.*`, `tool.call`, `tool.check`, `command.run`, `ui.render`. Full list: [Events].
 
+**Every mod command answers `help`** ([[Skill-Authoring#rules-for-augur-plugins]]): its `argumentHint` lists `help`, and `/<command> help` explains the command in any project and changes nothing. The decision is proved like any other (`commandStep` in `pane-rules.ts`, `usageCommand` in the status line's `usage-rules.ts`), and the mod's tests pin the answer.
+
 ## Loader rules
 
 These fail validation or the load if broken ([Create], [Events], [Troubleshoot]):

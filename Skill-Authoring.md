@@ -76,6 +76,7 @@ These come from where our plugins run ([[Platform-Support#what-each-surface-load
 - **Do not repeat the connector.** Each augur server sends its own instructions (workflow, scoping, write rules). A skill adds what sits around the connector, and MAY restate a safety rule (such as confirm before writing) on purpose.
 - **Ask before every write.** A skill that can change live data MUST show the exact change and wait for a yes. Low freedom, per [BP].
 - **Public text.** "ERP", Prophet 21 named minimally, no internal table or field names, no client names or ids, even as examples ([[Development#banned-strings-check]]).
+- **Every skill answers `help`.** Each `SKILL.md` MUST carry the shared Help block (`<!-- shared:help -->` then `## Help`, copied word for word from any other skill), placed at the end by convention: `/<skill> help` explains how the skill is used, from its own text, and changes nothing. Every command's `argument-hint` MUST list `help` (`[a | b | help]`, or `[help]` alone), and every mod command MUST answer it. `scripts/validate.ts` fails a skill without the block's marker and heading, a command whose hint lacks `help` (proved: `Marketplace.HasHelpSection`, `HintListsHelp`), and a copy of the block that differs. It does not check the block's place in the file, or mod commands (their hints live in code: each mod's tests cover them). The owner, 2026-11-25: "all of them every one".
 - **Skills do the work; a command only adds the hint.** All behaviour lives in the skill. A command is a thin front door for the typed hint (see [Subcommands and argument hints](#subcommands-and-argument-hints)); chat loads commands as skills.
 
 ## Subcommands and argument hints
@@ -90,19 +91,20 @@ Claude Code shows a typed hint (`[write | audit]`) only for a command, not a ski
    ```markdown
    ---
    name: launcher
-   description: Install or check cld, which updates Claude Code and then starts it. Subcommands write or audit.
-   argument-hint: "[write | audit]"
+   description: <the skill's description, word for word>
+   argument-hint: "[write | audit | help]"
    ---
 
    Use the `launcher` skill and run its `$ARGUMENTS` subcommand. With no argument, run `audit`.
    ```
 
-   - `argument-hint` lists every subcommand, `[a | b | c]`, in the skill's order, plus `[...]` for any further argument.
+   - `description` MUST be the skill's `description`, word for word. A command that shares a skill's name takes its place in the list Claude chooses from, so a short description drops the skill's trigger words, and Claude stops picking the skill for plain requests ("commit this"). Seen in Claude Code 2.1.332 after augur-build 2026.11.13: the listing showed the commands' short descriptions in place of the skills'. `scripts/validate.ts` fails a command whose description differs from its same-named skill's (proved: `Marketplace.SameDescription`).
+   - `argument-hint` lists every subcommand, `[a | b | c | help]`, in the skill's order with `help` last (the validator checks only that `help` is listed), plus `[...]` for any further argument. `help` is not counted in the description's subcommands: it lives in the skill's `## Help` block, not its subcommand table.
    - The body names the skill, passes `$ARGUMENTS`, and repeats the bare-call default. No steps, rules or safeguards: those stay in the skill, so the two can't drift.
-   - Keep the command in step with the skill: adding, renaming or removing a subcommand changes both.
+   - Keep the command in step with the skill: adding, renaming or removing a subcommand, or changing the description, changes both.
 3. **Commands come from the `commands/` folder.** MUST NOT list them in `plugin.json` as an object (`"commands": { "launcher": { "argumentHint": … } }`): Claude Code accepts it, but claude.ai rejects the whole plugin's commands ("commands must be a string or list, not a dict"; [[Platform-Support]]).
 
-**Typing it.** The hint shows after the full name and a space: `/augur-build:launcher ` → `[write | audit]`. Type `/launch`, press Tab (it fills in the full name), then space. The short name `/launcher` runs the command but shows no hint. A command and its skill sharing a name is fine in Claude Code: the command owns the `/` entry, and the skill stays loadable by its description.
+**Typing it.** The hint shows after the full name and a space: `/augur-build:launcher ` → `[write | audit | help]`. Type `/launch`, press Tab (it fills in the full name), then space. The short name `/launcher` runs the command but shows no hint. A command and its skill sharing a name is fine in Claude Code: the command owns the `/` entry, and the skill stays loadable by its description.
 
 **A bare call.** The body repeats the skill's default when it has one (`launcher` runs `audit`, `wiki` runs `load`; `rules`, whose skill names none, runs its read-only `audit`); a default too long to repeat is named instead (`wip`: "do what the skill says for a bare call"). When the skill defines none, the body says to list the subcommands and ask which to run (`repo`, `code`, `augur-packages`), so a bare call never guesses, and never guesses a git write.
 

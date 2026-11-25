@@ -55,6 +55,7 @@ A plugin's remote MCP connector MUST be declared in `.mcp.json` at the plugin ro
 
 - One server, `type: http`, a fixed `https://` URL. `sse` is deprecated; a `url` without `type` is a config error.
 - The URL MUST be on the `augur-mcp.com` domain (`<service>.augur-mcp.com/mcp`). SimpleApps is moving every hosted MCP server there; older hosts on other domains are retiring.
+  - **Exception: a vendor's own MCP server**, named by a fixed prefix (its origin and `/`) in the model (`Marketplace.IsVendorUrl`, proved in `scripts/rules.ts`), so a lookalike host still fails. Today: Semrush, `https://mcp.semrush.com/` (`simpleapps-seo`, GH #64; the owner, 2026-11-25). Adding one is a model change first. The plugin's README MUST say the data goes to the vendor under the user's own account, with the vendor's own privacy terms.
 - **Naming (house rule, follows Anthropic's own plugins).** The server key MUST be the service's display name, and the entry MUST carry a matching `title` and a one-sentence `description` of what the service does:
 
   ```json
@@ -66,7 +67,7 @@ A plugin's remote MCP connector MUST be declared in `.mcp.json` at the plugin ro
   }
   ```
 
-  Use the same name everywhere a user or Claude meets the service: the key and `title`, the name the server reports for itself, and the name an Owner types when adding the connector by hand. One name lets a user say "use Augur Intelligence" and be understood on every surface. Current names: `Augur Intelligence`, `Augur API`, `SimpleApps Basecamp`.
+  Use the same name everywhere a user or Claude meets the service: the key and `title`, the name the server reports for itself, and the name an Owner types when adding the connector by hand. One name lets a user say "use Augur Intelligence" and be understood on every surface. Current names: `Augur Intelligence`, `Augur API`, `SimpleApps Basecamp`, `Semrush`.
 - In Claude Code the key shows as `plugin:<plugin>:<key>` and prefixes the tool names (`mcp__plugin_<plugin>_<key>__<tool>`), so renaming a key renames every tool. Skills MUST NOT hardcode those names.
 - MUST NOT carry credentials, `headers`, `oauth`, or `${user_config.*}`. The augur services sign users in with standard MCP OAuth and register Claude as a client themselves, so the URL is all a plugin declares. Chat ignores a connector whose URL uses `${user_config.*}`, and anything in the file ships to every installer.
 - The plugin README MUST have a **Privacy** section linking `https://www.simpleapps.com/privacy` (not `privacyPolicyUrl`, see the table above), and MUST give the connector URL so a Team or Enterprise Owner can add it ([[Platform-Support#connectors]]).
